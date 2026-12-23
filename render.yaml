@@ -1,0 +1,29 @@
+databases:
+  - name: bmm-niger-db
+    plan: free
+    region: frankfurt
+    databaseName: bmm_niger_db
+    user: bmm_niger_db_user
+
+services:
+  - type: web
+    name: bmm-niger
+    runtime: node
+    plan: free
+    region: frankfurt
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: bmm-niger-db
+          property: connectionString
+      - key: JWT_SECRET
+        generateValue: true
+      - key: ADMIN_EMAIL
+        value: admin@bmmniger.com
+      - key: ADMIN_PASSWORD
+        value: BmmNiger-Admin-2026!
+      - key: NODE_ENV
+        value: production
