@@ -24,6 +24,6 @@ services:
       - key: ADMIN_EMAIL
         value: admin@bmmniger.com
       - key: ADMIN_PASSWORD
-        value: BmmNiger-Admin-2026!
+        generateValue: true
       - key: NODE_ENV
         value: production
