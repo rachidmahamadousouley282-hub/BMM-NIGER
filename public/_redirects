@@ -1,3 +1,2 @@
 /api/* https://bmm-niger.onrender.com/api/:splat 200
-/annonce/* https://bmm-niger.onrender.com/annonce/:splat 200
 /admin https://bmm-niger.onrender.com/admin 200
