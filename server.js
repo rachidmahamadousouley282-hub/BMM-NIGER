@@ -1,0 +1,45 @@
+const express=require('express');
+const path=require('path');
+const helmet=require('helmet');
+const compression=require('compression');
+const rateLimit=require('express-rate-limit');
+const bcrypt=require('bcryptjs');
+const jwt=require('jsonwebtoken');
+const cookie=require('cookie');
+const {Pool}=require('pg');
+const app=express(),PORT=process.env.PORT||10000;
+const pool=new Pool({connectionString:process.env.DATABASE_URL,ssl:process.env.DATABASE_URL?{rejectUnauthorized:false}:false,max:5,idleTimeoutMillis:30000});
+const JWT_SECRET=process.env.JWT_SECRET||'replace-this-secret-before-production';
+const ADMIN_EMAIL=(process.env.ADMIN_EMAIL||'admin@bmmniger.com').toLowerCase();
+const ADMIN_PASSWORD=process.env.ADMIN_PASSWORD||'BmmNiger-Admin-2026!';
+app.set('trust proxy',1);
+app.use(helmet({contentSecurityPolicy:false}));
+app.use(compression());
+app.use(express.json({limit:'1mb'}));
+app.use(express.static(path.join(__dirname,'public'),{extensions:['html']}));
+app.use((req,res,next)=>{req.cookies=cookie.parse(req.headers.cookie||'');next();});
+app.use('/api/auth',rateLimit({windowMs:15*60*1000,limit:20,standardHeaders:true,legacyHeaders:false}));
+function auth(req,res,next){const token=req.cookies.bmm_admin||(req.headers.authorization||'').replace(/^Bearer /,'');if(!token)return res.status(401).json({error:'Connexion requise'});try{req.admin=jwt.verify(token,JWT_SECRET);next();}catch{return res.status(401).json({error:'Session expirée'});}}
+function slugify(v){return String(v||'annonce').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')+'-'+Date.now().toString(36);}
+async function initDb(){
+await pool.query("CREATE TABLE IF NOT EXISTS admins(id SERIAL PRIMARY KEY,email TEXT UNIQUE NOT NULL,password_hash TEXT NOT NULL,created_at TIMESTAMPTZ DEFAULT NOW());CREATE TABLE IF NOT EXISTS listings(id SERIAL PRIMARY KEY,type TEXT NOT NULL CHECK(type IN('auto','immobilier')),title TEXT NOT NULL,slug TEXT UNIQUE NOT NULL,description TEXT DEFAULT '',price NUMERIC(14,0),currency TEXT DEFAULT 'FCFA',city TEXT DEFAULT 'Niamey',category TEXT DEFAULT '',year INTEGER,mileage INTEGER,bedrooms INTEGER,area NUMERIC(10,2),image_url TEXT DEFAULT '',phone TEXT DEFAULT '',status TEXT NOT NULL DEFAULT 'published' CHECK(status IN('published','hidden','draft')),featured BOOLEAN DEFAULT FALSE,views INTEGER DEFAULT 0,created_at TIMESTAMPTZ DEFAULT NOW(),updated_at TIMESTAMPTZ DEFAULT NOW());CREATE TABLE IF NOT EXISTS visits(id BIGSERIAL PRIMARY KEY,page TEXT NOT NULL,session_key TEXT,created_at TIMESTAMPTZ DEFAULT NOW());CREATE TABLE IF NOT EXISTS search_events(id BIGSERIAL PRIMARY KEY,term TEXT NOT NULL,created_at TIMESTAMPTZ DEFAULT NOW());");
+const a=await pool.query('SELECT id FROM admins WHERE email=$1',[ADMIN_EMAIL]);if(!a.rowCount){const h=await bcrypt.hash(ADMIN_PASSWORD,12);await pool.query('INSERT INTO admins(email,password_hash) VALUES($1,$2)',[ADMIN_EMAIL,h]);}
+}
+app.get('/api/health',async(req,res)=>{try{await pool.query('SELECT 1');res.json({ok:true,service:'BMM NIGER'});}catch{res.status(503).json({ok:false,error:'Database not ready'});}});
+app.get('/api/listings',async(req,res)=>{try{const {type,city,q,min,max}=req.query,args=[],where=["status='published'"];if(type&&['auto','immobilier'].includes(type)){args.push(type);where.push('type=$'+args.length);}if(city){args.push('%'+city+'%');where.push('city ILIKE $'+args.length);}if(q){args.push('%'+q+'%');where.push('(title ILIKE $'+args.length+' OR description ILIKE $'+args.length+' OR category ILIKE $'+args.length+')');}if(min){args.push(Number(min));where.push('price >= $'+args.length);}if(max){args.push(Number(max));where.push('price <= $'+args.length);}const r=await pool.query('SELECT id,type,title,slug,description,price,currency,city,category,year,mileage,bedrooms,area,image_url,phone,featured,views,created_at FROM listings WHERE '+where.join(' AND ')+' ORDER BY featured DESC,created_at DESC LIMIT 60',args);res.json(r.rows);}catch{res.status(500).json({error:'Impossible de charger les annonces'});}});
+app.get('/api/listings/:slug',async(req,res)=>{try{const r=await pool.query("UPDATE listings SET views=views+1 WHERE slug=$1 AND status='published' RETURNING *",[req.params.slug]);if(!r.rowCount)return res.status(404).json({error:'Annonce introuvable'});res.json(r.rows[0]);}catch{res.status(500).json({error:'Erreur serveur'});}});
+app.post('/api/track',async(req,res)=>{try{await pool.query('INSERT INTO visits(page,session_key) VALUES($1,$2)',[String(req.body.page||'/').slice(0,180),String(req.body.session||'').slice(0,80)]);res.json({ok:true});}catch{res.json({ok:false});}});
+app.post('/api/search-event',async(req,res)=>{try{const t=String(req.body.term||'').trim().slice(0,100);if(t)await pool.query('INSERT INTO search_events(term) VALUES($1)',[t]);res.json({ok:true});}catch{res.json({ok:false});}});
+app.get('/api/public-stats',async(req,res)=>{try{const [a,b,c,d]=await Promise.all([pool.query("SELECT COUNT(*)::int n FROM listings WHERE status='published'"),pool.query("SELECT COUNT(*)::int n FROM listings WHERE status='published' AND type='auto'"),pool.query("SELECT COUNT(*)::int n FROM listings WHERE status='published' AND type='immobilier'"),pool.query('SELECT COALESCE(SUM(views),0)::int n FROM listings')]);res.json({listings:a.rows[0].n,autos:b.rows[0].n,properties:c.rows[0].n,views:d.rows[0].n});}catch{res.json({listings:0,autos:0,properties:0,views:0});}});
+app.post('/api/auth/login',async(req,res)=>{try{const email=String(req.body.email||'').toLowerCase(),pw=String(req.body.password||'');const r=await pool.query('SELECT * FROM admins WHERE email=$1',[email]);if(!r.rowCount||!(await bcrypt.compare(pw,r.rows[0].password_hash)))return res.status(401).json({error:'Identifiants incorrects'});const token=jwt.sign({id:r.rows[0].id,email:r.rows[0].email},JWT_SECRET,{expiresIn:'8h'});res.cookie('bmm_admin',token,{httpOnly:true,secure:process.env.NODE_ENV==='production',sameSite:'strict',maxAge:8*60*60*1000,path:'/'});res.json({ok:true,email});}catch{res.status(500).json({error:'Connexion impossible'});}});
+app.post('/api/auth/logout',(req,res)=>{res.clearCookie('bmm_admin',{path:'/'});res.json({ok:true});});
+app.get('/api/admin/me',auth,(req,res)=>res.json({email:req.admin.email}));
+app.get('/api/admin/listings',auth,async(req,res)=>{const r=await pool.query('SELECT * FROM listings ORDER BY created_at DESC');res.json(r.rows);});
+app.post('/api/admin/listings',auth,async(req,res)=>{try{const b=req.body,r=await pool.query('INSERT INTO listings(type,title,slug,description,price,currency,city,category,year,mileage,bedrooms,area,image_url,phone,status,featured) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16) RETURNING *',[b.type,b.title,slugify(b.title),b.description||'',b.price||null,b.currency||'FCFA',b.city||'Niamey',b.category||'',b.year||null,b.mileage||null,b.bedrooms||null,b.area||null,b.image_url||'',b.phone||'',b.status||'published',!!b.featured]);res.status(201).json(r.rows[0]);}catch{res.status(400).json({error:'Vérifie les champs de l’annonce'});}});
+app.put('/api/admin/listings/:id',auth,async(req,res)=>{try{const b=req.body,r=await pool.query("UPDATE listings SET type=$1,title=$2,description=$3,price=$4,city=$5,category=$6,year=$7,mileage=$8,bedrooms=$9,area=$10,image_url=$11,phone=$12,status=$13,featured=$14,updated_at=NOW() WHERE id=$15 RETURNING *",[b.type,b.title,b.description||'',b.price||null,b.city||'Niamey',b.category||'',b.year||null,b.mileage||null,b.bedrooms||null,b.area||null,b.image_url||'',b.phone||'',b.status||'published',!!b.featured,req.params.id]);if(!r.rowCount)return res.status(404).json({error:'Annonce introuvable'});res.json(r.rows[0]);}catch{res.status(400).json({error:'Modification impossible'});}});
+app.delete('/api/admin/listings/:id',auth,async(req,res)=>{await pool.query('DELETE FROM listings WHERE id=$1',[req.params.id]);res.json({ok:true});});
+app.get('/api/admin/analytics',auth,async(req,res)=>{const [v,t,s,c]=await Promise.all([pool.query("SELECT TO_CHAR(day,'DD/MM') label,count(visits.id)::int value FROM generate_series(CURRENT_DATE-6,CURRENT_DATE,interval '1 day') day LEFT JOIN visits ON visits.created_at::date=day::date GROUP BY day ORDER BY day"),pool.query('SELECT title,type,views FROM listings ORDER BY views DESC LIMIT 5'),pool.query('SELECT term,count(*)::int count FROM search_events GROUP BY term ORDER BY count DESC LIMIT 8'),pool.query("SELECT count(*) FILTER(WHERE status='published')::int published,count(*) FILTER(WHERE status='hidden')::int hidden,count(*) FILTER(WHERE status='draft')::int draft FROM listings")]);res.json({visits:v.rows,top:t.rows,searches:s.rows,counts:c.rows[0]});});
+app.get('/admin',(req,res)=>res.sendFile(path.join(__dirname,'public','admin.html')));
+app.get('/annonce/:slug',(req,res)=>res.sendFile(path.join(__dirname,'public','index.html')));
+app.get('*',(req,res)=>res.sendFile(path.join(__dirname,'public','index.html')));
+initDb().then(()=>app.listen(PORT,()=>console.log('BMM NIGER ready on '+PORT))).catch(e=>{console.error('Database initialization failed',e);process.exit(1);});
