@@ -19,3 +19,34 @@ fetch('/api/track',{method:'POST',headers:{'Content-Type':'application/json'},bo
 async function showDetail(){const slug=decodeURIComponent(location.pathname.split('/').pop());try{const r=await fetch('/api/listings/'+encodeURIComponent(slug));if(!r.ok)throw Error('not found');const x=await r.json();document.title=x.title+' — BMM NIGER';const main=document.querySelector('main');const image=x.image_url?'<img src="'+esc(x.image_url)+'" alt="'+esc(x.title)+'">':'<div class="detail-placeholder">BMM NIGER</div>';const specs=[x.year?'Année : '+esc(x.year):'',x.mileage?'Kilométrage : '+esc(x.mileage)+' km':'',x.bedrooms?'Chambres : '+esc(x.bedrooms):'',x.area?'Superficie : '+esc(x.area)+' m²':''].filter(Boolean);
 main.innerHTML='<section class="detail-page"><a class="back-link" href="/">← Retour aux annonces</a><div class="detail-layout">'+image+'<div class="detail-copy"><span class="eyebrow dark">'+(x.type==='auto'?'AUTOMOBILE':'IMMOBILIER')+'</span><p class="detail-location">'+esc(x.city||'Niger')+(x.category?' · '+esc(x.category):'')+'</p><h1>'+esc(x.title)+'</h1><strong class="detail-price">'+money(x.price,x.currency)+'</strong><p class="detail-description">'+esc(x.description||'Contactez BMM NIGER pour obtenir plus d’informations sur cette annonce.')+'</p>'+(specs.length?'<div class="detail-specs">'+specs.map(s=>'<span>'+s+'</span>').join('')+'</div>':'')+'<a class="button button-primary" href="https://wa.me/22780398161?text='+encodeURIComponent('Bonjour BMM, je souhaite des informations sur : '+x.title)+'" target="_blank" rel="noopener">Demander des informations ↗</a></div></div></section>';}catch{document.querySelector('main').innerHTML='<section class="detail-page"><a class="back-link" href="/">← Retour aux annonces</a><div class="empty-state"><strong>Cette annonce n’est pas disponible.</strong><p>Elle a peut-être été retirée ou son lien a expiré.</p></div></section>';}}
 if(location.pathname.startsWith('/annonce/'))showDetail();else load();
+/* Motion reveal + live counters */
+(function(){
+ const reduce=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+ const revealTargets=()=>document.querySelectorAll('.reveal:not(.is-visible),.card:not(.is-visible)');
+ const revealObserver=reduce?null:new IntersectionObserver(entries=>entries.forEach(entry=>{
+   if(entry.isIntersecting){entry.target.classList.add('is-visible');revealObserver.unobserve(entry.target);}
+ }),{threshold:.12,rootMargin:'0px 0px -35px 0px'});
+ function observeReveals(){revealTargets().forEach((el,i)=>{if(el.classList.contains('card'))el.style.setProperty('--delay',(i%3)*90+'ms');if(reduce)el.classList.add('is-visible');else revealObserver.observe(el);});}
+ function animateNumber(el,target){
+   if(el.dataset.done==='1')return;el.dataset.done='1';
+   if(reduce){el.textContent=String(target);return;}
+   const start=performance.now(),duration=1100;
+   function tick(now){const p=Math.min(1,(now-start)/duration);el.textContent=String(Math.round(target*(1-Math.pow(1-p,3))));if(p<1)requestAnimationFrame(tick);}
+   requestAnimationFrame(tick);
+ }
+ function showCounters(){
+   document.querySelectorAll('[data-count]').forEach(el=>{
+     if(el.dataset.count==='listings')return;
+     const target=Number(el.dataset.count)||0;
+     if(reduce)animateNumber(el,target);
+     else{const o=new IntersectionObserver(entries=>{if(entries[0].isIntersecting){animateNumber(el,target);o.disconnect();}},{threshold:.5});o.observe(el);}
+   });
+ }
+ window.bmmUpdateListingCount=function(n){
+   const el=document.querySelector('[data-count="listings"]');
+   if(el){el.dataset.done='0';el.textContent='0';animateNumber(el,Number(n)||0);}
+ };
+ observeReveals();showCounters();
+ const mo=new MutationObserver(()=>observeReveals());
+ if(grid)mo.observe(grid,{childList:true});
+})();
