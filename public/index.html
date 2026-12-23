@@ -1,54 +1,25 @@
 <!doctype html>
 <html lang="fr">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#ffffff"><meta name="description" content="BMM NIGER : annonces automobiles et immobilières au Niger.">
-<title>BMM NIGER — Automobile & Immobilier</title>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0f1a14">
+<meta name="description" content="BMM NIGER : annonces automobiles et immobilières au Niger. Voitures, SUV, maisons, appartements, terrains et locaux.">
+<title>BMM NIGER — Automobile &amp; Immobilier au Niger</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/styles.css">
-</head>
-<body>
-<header class="site-header"><div class="header-inner">
-<a class="brand" href="/" aria-label="BMM NIGER — Accueil"><img src="/logo-original.jpg" alt="BMM NIGER"></a>
-<button class="menu-toggle" id="menu" aria-label="Ouvrir le menu" aria-expanded="false"><span></span><span></span></button>
-<nav id="nav"><a href="#annonces">Annonces</a><a href="#automobile">Automobile</a><a href="#immobilier">Immobilier</a><a href="#contact" class="nav-contact">Contacter BMM <span>↗</span></a></nav>
-</div></header>
-<main>
-<section class="hero reveal">
-<div class="hero-inner">
-<div class="hero-copy"><span class="eyebrow"><i></i> BMM NIGER <b>•</b> AU CŒUR DE VOS PROJETS</span>
-<h1>Trouvez ce qui<br><em>vous fait avancer.</em></h1>
-<p>Véhicules et biens immobiliers au Niger. Découvrez les annonces publiées et échangez directement avec BMM.</p>
-<div class="hero-actions"><a class="button button-primary" href="#annonces">Explorer les annonces <span>↘</span></a><a class="text-link" href="#contact">Parler à notre équipe <span>↗</span></a></div>
-<div class="hero-note"><span class="flag-mark"><i></i><i></i><i></i></span> Automobile <b>·</b> Immobilier <b>·</b> Niger</div></div>
-<div class="hero-visual" aria-hidden="true"><div class="visual-card visual-car"><span class="visual-icon">AUTO</span><div class="visual-car-shape"><i></i><b></b></div><small>VOTRE PROCHAINE ROUTE</small></div><div class="visual-card visual-home"><span class="visual-icon">IMMO</span><div class="visual-house"><i></i><b></b></div><small>VOTRE PROCHAIN CHEZ-VOUS</small></div><span class="visual-spark">✳</span></div>
-</div>
-<div class="hero-bottom"><span>DES OPPORTUNITÉS, EN TOUTE SIMPLICITÉ</span><span>NIAMEY · NIGER <b>—</b> <i></i></span></div>
-</section>
-<section class="trust-strip reveal" aria-label="BMM en chiffres">
-<div class="trust-inner">
-<div class="trust-intro"><span class="eyebrow">BMM NIGER EN UN COUP D’ŒIL</span><p>Un espace simple pour avancer dans vos projets.</p></div>
-<div class="trust-stat"><strong data-count="listings">0</strong><span>ANNONCES DISPONIBLES</span></div>
-<div class="trust-stat"><strong data-count="2">0</strong><span>UNIVERS : AUTO & IMMO</span></div>
-<div class="trust-stat"><strong data-count="1">0</strong><span>PAYS : NIGER</span></div>
-</div></section>
-<section class="search-section reveal" id="annonces"><div class="search-shell">
-<div class="search-heading"><span class="eyebrow dark">LE CATALOGUE BMM</span><h2>Qu’est-ce qui vous intéresse ?</h2><p>Recherchez simplement parmi les annonces disponibles.</p></div>
-<form id="searchForm" class="search-form">
-<label>Catégorie<select id="type"><option value="">Tout afficher</option><option value="auto">Automobile</option><option value="immobilier">Immobilier</option></select></label>
-<label>Ville<input id="city" placeholder="Ex. Niamey"></label>
-<label>Recherche<input id="query" placeholder="Marque, villa, terrain…"></label>
-<label>Budget maximum<input id="max" type="number" min="0" placeholder="FCFA"></label>
-<button class="search-submit" type="submit">Rechercher <span>↗</span></button>
-</form></div></section>
-<section class="catalogue section-pad"><div class="section-heading"><div><span class="eyebrow dark">LES OPPORTUNITÉS DU MOMENT</span><h2>Les annonces <em>à découvrir.</em></h2><p>Retrouvez ici les offres réellement publiées par BMM NIGER.</p></div><div class="filter-tabs"><button class="active" data-filter="">Tout</button><button data-filter="auto">Automobile</button><button data-filter="immobilier">Immobilier</button></div></div>
-<div id="grid" class="listing-grid"><div class="empty-state">Chargement des annonces…</div></div><div class="load-more-wrap" id="moreWrap" hidden><button id="loadMore" class="button button-outline">Voir plus d’annonces <span>↓</span></button></div>
-</section>
-<section class="category-strip reveal" aria-label="Nos catégories"><a id="automobile" class="category-tile category-auto" href="#annonces" data-jump="auto"><span class="category-kicker">01 / AUTOMOBILE</span><span class="category-symbol">↗</span><h2>La route<br>vous attend.</h2><p>Voitures, SUV, utilitaires et plus encore.</p><b>Voir les annonces auto <span>→</span></b></a>
-<a id="immobilier" class="category-tile category-immo" href="#annonces" data-jump="immobilier"><span class="category-kicker">02 / IMMOBILIER</span><span class="category-symbol">⌂</span><h2>Un lieu pour<br>vos projets.</h2><p>Maisons, appartements, terrains et locaux.</p><b>Voir les annonces immo <span>→</span></b></a></section>
-<section class="contact-section reveal" id="contact"><div class="contact-copy"><span class="eyebrow">UN PROJET EN TÊTE ?</span><h2>On en parle<br><em>ensemble.</em></h2><p>Vous cherchez un véhicule, un bien immobilier ou souhaitez publier une annonce ? L’équipe BMM est à votre écoute.</p></div>
-<div class="contact-card"><span class="contact-label"><i></i> CONTACT DIRECT</span><a class="contact-main" href="https://wa.me/22780398161" target="_blank" rel="noopener"><span class="contact-icon">↗</span><span><small>WHATSAPP</small><b>Écrire à BMM</b></span><i>↗</i></a><a class="contact-social" href="https://www.tiktok.com/@bmm_immobilier" target="_blank" rel="noopener">TikTok <span>@bmm_immobilier ↗</span></a><a class="contact-social" href="https://www.facebook.com/BMM.Niger" target="_blank" rel="noopener">Facebook <span>BMM.Niger ↗</span></a></div></section>
-</main>
-<footer class="site-footer"><div class="footer-top"><p>Vos projets prennent une nouvelle direction.</p><a class="back-top" href="#">Retour en haut ↑</a></div><div class="footer-bottom"><span>© <span id="year"></span> BMM NIGER. Tous droits réservés.</span><span>Automobile · Immobilier · Niger</span><a href="/admin">Espace administration ↗</a></div></footer>
-<div id="toast" class="toast" role="status"></div><script src="/app.js"></script></body></html>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;700&family=Manrope:wght@700;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="/styles.css"><script>document.documentElement.classList.add('js');</script>
+</head><body>
+<a class="skip-link" href="#annonces">Aller au catalogue</a>
+<header class="site-header"><div class="header-inner"><a class="brand" href="/" aria-label="BMM NIGER — Accueil"><img src="/logo-original.jpg" alt="BMM NIGER" width="164" height="66"></a>
+<button class="menu-toggle" id="menu" aria-label="Ouvrir le menu" aria-expanded="false" aria-controls="nav" type="button"><span></span><span></span></button>
+<nav id="nav" aria-label="Navigation principale"><a href="#annonces">Annonces</a><a href="#automobile">Automobile</a><a href="#immobilier">Immobilier</a><a href="#contact" class="nav-contact">Contacter BMM <span aria-hidden="true">↗</span></a></nav></div></header>
+<main id="main">
+<section class="hero reveal"><div class="hero-inner"><div class="hero-copy"><span class="eyebrow"><i aria-hidden="true"></i> BMM NIGER <b aria-hidden="true">•</b> AU CŒUR DE VOS PROJETS</span><h1>Trouvez ce qui<br><em>vous fait avancer.</em></h1><p>Véhicules et biens immobiliers au Niger. Découvrez les annonces publiées et échangez directement avec BMM.</p><div class="hero-actions"><a class="button button-primary" href="#annonces">Explorer les annonces <span aria-hidden="true">↘</span></a><a class="text-link" href="#contact">Parler à notre équipe <span aria-hidden="true">↗</span></a></div><div class="hero-note"><span class="flag-mark" aria-hidden="true"><i></i><i></i><i></i></span> Automobile <b aria-hidden="true">·</b> Immobilier <b aria-hidden="true">·</b> Niger</div></div>
+<div class="hero-visual" aria-hidden="true"><div class="visual-card visual-car"><span class="visual-icon">AUTO</span><div class="visual-car-shape"><i></i><b></b></div><small>VOTRE PROCHAINE ROUTE</small></div><div class="visual-card visual-home"><span class="visual-icon">IMMO</span><div class="visual-house"><i></i><b></b></div><small>VOTRE PROCHAIN CHEZ-VOUS</small></div><span class="visual-spark">✳</span></div></div>
+<div class="hero-bottom"><span>DES OPPORTUNITÉS, EN TOUTE SIMPLICITÉ</span><span>NIAMEY · NIGER <b>—</b> <i></i></span></div></section>
+<section class="trust-strip reveal" aria-label="BMM en chiffres"><div class="trust-inner"><div class="trust-intro"><span class="eyebrow">BMM NIGER EN UN COUP D'ŒIL</span><p>Un espace simple pour avancer dans vos projets.</p></div><div class="trust-stat"><strong data-count="listings">0</strong><span>ANNONCES DISPONIBLES</span></div><div class="trust-stat"><strong data-count="2">0</strong><span>UNIVERS : AUTO &amp; IMMO</span></div><div class="trust-stat"><strong data-count="1">0</strong><span>PAYS : NIGER</span></div></div></section>
+<section class="search-section reveal" id="annonces"><div class="search-shell"><div class="search-heading"><span class="eyebrow dark">LE CATALOGUE BMM</span><h2>Qu'est-ce qui vous intéresse ?</h2><p>Recherchez simplement parmi les annonces disponibles.</p></div>
+<form id="searchForm" class="search-form" role="search" aria-label="Rechercher une annonce"><label for="type">Catégorie<select id="type" name="type"><option value="">Tout afficher</option><option value="auto">Automobile</option><option value="immobilier">Immobilier</option></select></label><label for="city">Ville<input id="city" name="city" placeholder="Ex. Niamey" autocomplete="address-level2"></label><label for="query">Recherche<input id="query" name="query" placeholder="Marque, villa, terrain…" autocomplete="off"></label><label for="max">Budget maximum<input id="max" name="max" type="number" min="0" step="1000" inputmode="numeric" placeholder="FCFA" aria-describedby="maxPreview"><small id="maxPreview" class="field-preview" hidden></small></label><button class="search-submit" type="submit">Rechercher <span aria-hidden="true">↗</span></button></form></div></section>
+<section class="catalogue section-pad"><div class="section-heading"><div><span class="eyebrow dark">LES OPPORTUNITÉS DU MOMENT</span><h2>Les annonces <em>à découvrir.</em></h2><p>Retrouvez ici les offres réellement publiées par BMM NIGER.</p></div><div class="filter-tabs" role="tablist" aria-label="Filtrer par catégorie"><button class="active" data-filter="" role="tab" aria-selected="true" type="button">Tout</button><button data-filter="auto" role="tab" aria-selected="false" type="button">Automobile</button><button data-filter="immobilier" role="tab" aria-selected="false" type="button">Immobilier</button></div></div>
+<div id="grid" class="listing-grid" aria-live="polite" aria-busy="true"><div class="empty-state" data-state="loading"><span class="empty-icon" aria-hidden="true">✳</span><strong>Chargement des annonces…</strong></div></div><div class="load-more-wrap" id="moreWrap" hidden><button id="loadMore" class="button button-outline" type="button">Voir plus d'annonces <span aria-hidden="true">↓</span></button></div></section>
+<section class="category-strip reveal" aria-label="Nos catégories"><a id="automobile" class="category-tile category-auto" href="#annonces" data-jump="auto"><span class="category-kicker">01 / AUTOMOBILE</span><span class="category-symbol" aria-hidden="true">↗</span><h2>La route<br>vous attend.</h2><p>Voitures, SUV, utilitaires et plus encore.</p><b>Voir les annonces auto <span aria-hidden="true">→</span></b></a><a id="immobilier" class="category-tile category-immo" href="#annonces" data-jump="immobilier"><span class="category-kicker">02 / IMMOBILIER</span><span class="category-symbol" aria-hidden="true">⌂</span><h2>Un lieu pour<br>vos projets.</h2><p>Maisons, appartements, terrains et locaux.</p><b>Voir les annonces immo <span aria-hidden="true">→</span></b></a></section>
+<section class="contact-section reveal" id="contact"><div class="contact-copy"><span class="eyebrow">UN PROJET EN TÊTE ?</span><h2>On en parle<br><em>ensemble.</em></h2><p>Vous cherchez un véhicule, un bien immobilier ou souhaitez publier une annonce ? L'équipe BMM est à votre écoute.</p></div><div class="contact-card"><span class="contact-label"><i aria-hidden="true"></i> CONTACT DIRECT</span><a class="contact-main" href="https://wa.me/22780398161" target="_blank" rel="noopener"><span class="contact-icon" aria-hidden="true">↗</span><span><small>WHATSAPP</small><b>Écrire à BMM</b></span><i aria-hidden="true">↗</i></a><a class="contact-social" href="https://www.tiktok.com/@bmm_immobilier" target="_blank" rel="noopener">TikTok <span>@bmm_immobilier <span aria-hidden="true">↗</span></span></a><a class="contact-social" href="https://www.facebook.com/BMM.Niger" target="_blank" rel="noopener">Facebook <span>BMM.Niger <span aria-hidden="true">↗</span></span></a></div></section>
+</main><footer class="site-footer"><div class="footer-top"><p>Vos projets prennent une nouvelle direction.</p><a class="back-top" href="#">Retour en haut <span aria-hidden="true">↑</span></a></div><div class="footer-bottom"><span>© <span id="year"></span> BMM NIGER. Tous droits réservés.</span><span>Automobile · Immobilier · Niger</span><a href="/admin">Espace administration <span aria-hidden="true">↗</span></a></div></footer><div id="toast" class="toast" role="status" aria-live="polite"></div><script src="/app.js" defer></script></body></html>
